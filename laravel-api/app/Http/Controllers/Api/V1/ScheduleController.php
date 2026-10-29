@@ -67,15 +67,15 @@ class ScheduleController extends APIController
         return new ScheduleResource($schedule);
 
     }
-    /**
-     * PATCH /api/v1/schedules/{schedule}
-     * Updates only the fields that were sent (see UpdateScheduleRequest).
-     */
     public function update(UpdateScheduleRequest $request, Schedule $schedule)
     {
-        // mappedAttributes() returns only the keys present in the request
-        $schedule->update($request->mappedAttributes());
+        // Ask SchedulePolicy::update() (owner, or a user holding the broader ability)
+        if ($this->isAble('update', $schedule)) {
+            $schedule->update($request->mappedAttributes());
 
-        return new ScheduleResource($schedule);
+            return new ScheduleResource($schedule);
+        }
+
+        return $this->notAuthorized('You are not authorized to update that resource.');
     }
 }
