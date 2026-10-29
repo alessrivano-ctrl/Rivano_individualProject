@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\AuthorsController;
 
 // Public routes: no token needed
 Route::prefix('auth')->group(function () {
@@ -16,7 +17,10 @@ Route::middleware('auth:api')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::post('refresh', [AuthController::class, 'refresh']);
+
     });
 
     Route::apiResource('schedules', ScheduleController::class)->only(['index','show']);
+    // Authors are read only: list and show
+    Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
 });

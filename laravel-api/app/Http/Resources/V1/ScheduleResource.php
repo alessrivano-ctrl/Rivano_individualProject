@@ -19,7 +19,11 @@ class ScheduleResource extends JsonResource
             // The schedule's own fields, renamed to camelCase for the client
             'attributes' => [
                 'title' => $this->title,
-                'description' => $this->description,
+                // Shown on the detail page only: hidden on the list endpoints
+                'description' => $this->when(
+                    ! $request->routeIs(['schedules.index', 'users.schedules.index']),
+                    $this->description
+                ),
                 'startTime' => $this->start_time,
                 'endTime' => $this->end_time,
                 'status' => $this->status,
@@ -32,6 +36,10 @@ class ScheduleResource extends JsonResource
                     'data' => [
                         'type' => 'user',
                         'id' => $this->user_id,
+                    ],
+                    // Link to the author's own endpoint
+                    'links' => [
+                        'self' => route('authors.show', ['author' => $this->user_id]),
                     ],
                 ],
             ],

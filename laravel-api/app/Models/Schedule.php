@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A schedule that belongs to a user (its owner).
@@ -24,5 +25,13 @@ class Schedule extends Model
             'start_time' => 'datetime',
             'end_time' => 'datetime',
         ];
+    }
+    /**
+     * The user who owns (authored) the schedule. Each schedule belongs to one user,
+     * found through the user_id column.
+     */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

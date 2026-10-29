@@ -3,74 +3,29 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Api\LoginUserRequest;
-use App\Http\Requests\Api\RegisterUserRequest;
+use App\Http\Resources\V1\UserResource;
 use App\Models\User;
-use App\Traits\ApiResponses;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
-class AuthController extends Controller
+/**
+ * Read-only view of the users who own schedules (the "authors").
+ */
+class AuthorsController extends Controller
 {
-    // Gives this controller the ok(), success() and error() response helpers
-    use ApiResponses;
-
-    // User Registration: creates the account and logs the user in immediately
-    public function register(RegisterUserRequest $request)
+    /**
+     * GET /api/v1/authors
+     * Lists only users who own at least one schedule, 15 per page.
+     */
+    public function index()
     {
-        // Create the user. The password is hashed (bcrypt) before it is stored.
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
-
-        // Generate a JWT for the new user using the "api" guard
-        $token = Auth::guard('api')->login($user);
-
-        return $this->ok('Registered successfully', $this->formatToken($token));
+        return UserResource::collection(User::has('schedules')->paginate());
     }
 
-    // Login: checks the credentials and returns a token when they are correct
-    public function login(LoginUserRequest $request)
+    /**
+     * GET /api/v1/authors/{author}
+     * Returns one author (route model binding loads the User).
+     */
+    public function show(User $author)
     {
-        $credentials = $request->only('email', 'password');
-
-        // attempt() returns false when the email or password is wrong
-        if (!$token = Auth::guard('api')->attempt($credentials)) {
-            return $this->error('Invalid credentials', 401);
-        }
-
-        return $this->ok('Login successful', $this->formatToken($token));
-    }
-
-    // Returns the user that owns the Bearer token
-    public function me()
-    {
-        return $this->ok('User retrieved', Auth::guard('api')->user());
-    }
-
-    // The token, its type, and how many seconds it lives (TTL in minutes x 60)
-    protected function formatToken(string $token): array
-    {
-        return [
-            'access_token' => $token,
-            'token_type' => 'bearer',
-            'expires_in' => Auth::guard('api')->factory()->getTTL() * 60,
-        ];
-    }
-
-    // refresh() blacklists the current token and returns a brand-new one
-    public function refresh()
-    {
-        return $this->ok('Token refreshed', $this->formatToken(Auth::guard('api')->refresh()));
-    }
-
-    // Logout: blacklists the current token so it can never be used again
-    public function logout()
-    {
-        Auth::guard('api')->logout();
-
-        return $this->ok('Successfully logged out', null);
+        return new UserResource($author);
     }
 }
