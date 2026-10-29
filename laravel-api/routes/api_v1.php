@@ -30,4 +30,7 @@
        Route::apiResource('users.schedules', UserSchedulesController::class)->only(['index']);
        Route::apiResource('schedules', ScheduleController::class)->only(['index', 'show', 'store', 'destroy']);
        Route::put('schedules/{schedule}', [ScheduleController::class, 'replace']);
+       // PUT replaces the whole schedule (our own method name: replace)
+       Route::put('schedules/{schedule}', [ScheduleController::class, 'replace']);
+       
    });

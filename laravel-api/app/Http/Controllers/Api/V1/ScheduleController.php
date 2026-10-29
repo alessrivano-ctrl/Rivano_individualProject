@@ -7,6 +7,7 @@ use App\Http\Resources\V1\ScheduleResource;
 use App\Http\Filters\V1\ScheduleFilter;
 use App\Http\Requests\Api\V1\StoreScheduleRequest;
 use App\Http\Requests\Api\V1\ReplaceScheduleRequest;
+use App\Http\Requests\Api\V1\UpdateScheduleRequest;
 
 class ScheduleController extends APIController
 {
@@ -61,6 +62,18 @@ class ScheduleController extends APIController
     }
     public function replace(ReplaceScheduleRequest $request, Schedule $schedule)
     {
+        $schedule->update($request->mappedAttributes());
+
+        return new ScheduleResource($schedule);
+
+    }
+    /**
+     * PATCH /api/v1/schedules/{schedule}
+     * Updates only the fields that were sent (see UpdateScheduleRequest).
+     */
+    public function update(UpdateScheduleRequest $request, Schedule $schedule)
+    {
+        // mappedAttributes() returns only the keys present in the request
         $schedule->update($request->mappedAttributes());
 
         return new ScheduleResource($schedule);
