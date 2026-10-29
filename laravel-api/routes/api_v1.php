@@ -32,5 +32,7 @@
        Route::put('schedules/{schedule}', [ScheduleController::class, 'replace']);
        // PUT replaces the whole schedule (our own method name: replace)
        Route::put('schedules/{schedule}', [ScheduleController::class, 'replace']);
+       // PATCH updates only the fields that were sent
+      Route::patch('schedules/{schedule}', [ScheduleController::class, 'update']);
        
    });
