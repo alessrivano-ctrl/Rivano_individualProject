@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Requests\Api\V1;
+use App\Permissions\V1\Abilities;
 
 /**
  * Validates the body of PATCH /schedules/{schedule}: only the fields sent are checked.
@@ -31,7 +32,10 @@ class UpdateScheduleRequest extends BaseScheduleRequest
         if ($this->has('data.attributes.startTime')) {
             $rules['data.attributes.endTime'] .= '|after:data.attributes.startTime';
         }
-
+        // Users who may only update their own schedules cannot change the author
+        if ($this->user()->tokenCan(Abilities::UpdateOwnSchedule)) {
+            $rules['data.relationships.user.data.id'] = 'prohibited';
+        }
         return $rules;
     }
 }
