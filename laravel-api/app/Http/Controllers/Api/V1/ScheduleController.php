@@ -48,4 +48,14 @@ class ScheduleController extends APIController
             Schedule::create($request->mappedAttributes())
         );
     }
+        /**
+     * DELETE /api/v1/schedules/{schedule}
+     * Deletes the specified schedule.
+     */
+    public function destroy(Schedule $schedule)
+    {
+        $schedule->delete();
+
+        return $this->ok('Schedule successfully deleted');
+    }
 }

@@ -28,4 +28,5 @@
 
        // Schedules of one user: GET /users/{user}/schedules
        Route::apiResource('users.schedules', UserSchedulesController::class)->only(['index']);
+       Route::apiResource('schedules', ScheduleController::class)->only(['index', 'show', 'store', 'destroy']);
    });
