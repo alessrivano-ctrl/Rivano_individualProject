@@ -6,6 +6,7 @@ use App\Models\Schedule;
 use App\Http\Resources\V1\ScheduleResource;
 use App\Http\Filters\V1\ScheduleFilter;
 use App\Http\Requests\Api\V1\StoreScheduleRequest;
+use App\Http\Requests\Api\V1\ReplaceScheduleRequest;
 
 class ScheduleController extends APIController
 {
@@ -57,5 +58,11 @@ class ScheduleController extends APIController
         $schedule->delete();
 
         return $this->ok('Schedule successfully deleted');
+    }
+    public function replace(ReplaceScheduleRequest $request, Schedule $schedule)
+    {
+        $schedule->update($request->mappedAttributes());
+
+        return new ScheduleResource($schedule);
     }
 }
