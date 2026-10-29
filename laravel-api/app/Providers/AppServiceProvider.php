@@ -4,6 +4,8 @@ namespace App\Providers;
 use App\Models\Schedule;
 use App\Policies\V1\SchedulePolicy;
 use Illuminate\Support\Facades\Gate;
+use App\Models\User;
+use App\Policies\V1\UserPolicy;
 
 use Illuminate\Support\ServiceProvider;
 
@@ -22,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Schedule models are protected by SchedulePolicy
-        Gate::policy(Schedule::class, SchedulePolicy::class);
+        // User models are protected by UserPolicy
+        Gate::policy(User::class, UserPolicy::class);
     }
 }
