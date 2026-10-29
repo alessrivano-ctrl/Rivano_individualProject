@@ -2,29 +2,30 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Filters\V1\ScheduleFilter;
 use App\Models\Schedule;
 use App\Http\Resources\V1\ScheduleResource;
-class ScheduleController extends APIController
+use App\Http\Filters\V1\ScheduleFilter;
+use App\Http\Requests\Api\V1\StoreScheduleRequest;
 
+class ScheduleController extends APIController
 {
-    /**
-     * GET /api/v1/schedules
-     * Returns every schedule (pagination and filters come in later steps).
-     */
     /**
      * GET /api/v1/schedules
      * Returns a paginated list (15 per page). Each schedule is transformed by ScheduleResource.
      */
     public function index(ScheduleFilter $filters)
     {
+        // Apply the filters from the URL (?status=A, ?title=*x*, ?include=author ...)
         return ScheduleResource::collection(
-        Schedule::filter($filters)->paginate()
+            Schedule::filter($filters)->paginate()
         );
-
-        return ScheduleResource::collection(Schedule::paginate());
     }
 
+    /**
+     * GET /api/v1/schedules/{schedule}
+     * Returns one schedule. Laravel loads it from the URL (route model binding)
+     * and answers 404 by itself when it does not exist.
+     */
     public function show(Schedule $schedule)
     {
         // ?include=author: load the author of this schedule
@@ -33,5 +34,18 @@ class ScheduleController extends APIController
         }
 
         return new ScheduleResource($schedule);
+    }
+
+    /**
+     * POST /api/v1/schedules
+     * Validates the body with StoreScheduleRequest, then creates the schedule.
+     * Laravel answers 201 Created automatically for a newly created resource.
+     */
+    public function store(StoreScheduleRequest $request)
+    {
+        // mappedAttributes() converts the nested JSON into database columns
+        return new ScheduleResource(
+            Schedule::create($request->mappedAttributes())
+        );
     }
 }

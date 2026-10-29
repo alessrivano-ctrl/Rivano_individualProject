@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use ApiResponses;
 
 /**
  * Base class for the version 1 API controllers. Shared helpers live here.
