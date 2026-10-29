@@ -32,19 +32,22 @@ class User extends Authenticatable implements JWTSubject
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            // Returns true/false instead of 1/0
             'is_manager' => 'boolean',
         ];
     }
-    /**
-     * The value stored inside the token to identify the user (the user id).
-     */
+
     /**
      * The schedules owned by this user (one user has many schedules).
      */
     public function schedules(): HasMany
     {
-    return $this->hasMany(Schedule::class);
-   }
+        return $this->hasMany(Schedule::class);
+    }
+
+    /**
+     * The value stored inside the token to identify the user (the user id).
+     */
     public function getJWTIdentifier()
     {
         return $this->getKey();
@@ -59,6 +62,14 @@ class User extends Authenticatable implements JWTSubject
         return [
             'abilities' => Abilities::getAbilities($this),
         ];
+    }
+
+    /**
+     * Query scope: User::filter($filters) applies the filters sent in the URL.
+     */
+    public function scopeFilter(Builder $builder, QueryFilter $filters): Builder
+    {
+        return $filters->apply($builder);
     }
 
     /**
@@ -77,12 +88,4 @@ class User extends Authenticatable implements JWTSubject
 
         return in_array($ability, $abilities, true);
     }
-    /**
-     * Query scope: User::filter($filters) applies the filters sent in the URL.
-     */
-    public function scopeFilter(Builder $builder, QueryFilter $filters): Builder
-    {
-        return $filters->apply($builder);
-    }
-    
 }

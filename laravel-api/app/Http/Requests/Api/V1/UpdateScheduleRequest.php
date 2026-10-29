@@ -17,6 +17,9 @@ class UpdateScheduleRequest extends BaseScheduleRequest
      * Validation rules for updating a schedule. "sometimes" means:
      * validate the field only when it was sent.
      */
+    /**
+     * Validation rules for updating a schedule (deny by default).
+     */
     public function rules(): array
     {
         $rules = [
@@ -25,17 +28,20 @@ class UpdateScheduleRequest extends BaseScheduleRequest
             'data.attributes.startTime' => 'sometimes|date',
             'data.attributes.endTime' => 'sometimes|date',
             'data.attributes.status' => 'sometimes|string|in:A,C,H,X',
-            'data.relationships.user.data.id' => 'sometimes|integer|exists:users,id',
+            // Default: nobody may change the author
+            'data.relationships.user.data.id' => 'prohibited',
         ];
 
         // When both times are sent, the end must still come after the start
         if ($this->has('data.attributes.startTime')) {
             $rules['data.attributes.endTime'] .= '|after:data.attributes.startTime';
         }
-        // Users who may only update their own schedules cannot change the author
-        if ($this->user()->tokenCan(Abilities::UpdateOwnSchedule)) {
-            $rules['data.relationships.user.data.id'] = 'prohibited';
+
+        // Only the broad ability lifts the restriction (managers)
+        if ($this->user()->tokenCan(Abilities::UpdateSchedule)) {
+            $rules['data.relationships.user.data.id'] = 'sometimes|integer|exists:users,id';
         }
+
         return $rules;
     }
 }
