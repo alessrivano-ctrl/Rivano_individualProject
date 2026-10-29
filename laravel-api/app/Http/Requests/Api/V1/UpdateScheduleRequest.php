@@ -38,7 +38,7 @@ class UpdateScheduleRequest extends BaseScheduleRequest
         }
 
         // Only the broad ability lifts the restriction (managers)
-        if ($this->user()->tokenCan(Abilities::UpdateSchedule)) {
+        if ($this->user()?->tokenCan(Abilities::UpdateSchedule)) {
             $rules['data.relationships.user.data.id'] = 'sometimes|integer|exists:users,id';
         }
 

@@ -10,12 +10,23 @@ use App\Traits\ApiResponses;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * @group Authentication
+ *
+ * Register, log in, refresh and log out.
+ */
 class AuthController extends Controller
 {
     // Gives this controller the ok(), success() and error() response helpers
     use ApiResponses;
 
-    // User Registration: creates the account and logs the user in immediately
+    /**
+     * Register
+     *
+     * Creates the account and logs the user in immediately.
+     *
+     * @unauthenticated
+     */
     public function register(RegisterUserRequest $request)
     {
         // Create the user. The password is hashed (bcrypt) before it is stored.
@@ -31,7 +42,13 @@ class AuthController extends Controller
         return $this->ok('Registered successfully', $this->formatToken($token));
     }
 
-    // Login: checks the credentials and returns a token when they are correct
+    /**
+     * Log in
+     *
+     * Returns an access token. Send it as a Bearer token on every other request.
+     *
+     * @unauthenticated
+     */
     public function login(LoginUserRequest $request)
     {
         $credentials = $request->only('email', 'password');
@@ -44,13 +61,25 @@ class AuthController extends Controller
         return $this->ok('Login successful', $this->formatToken($token));
     }
 
-    // Returns the user that owns the Bearer token
+    /**
+     * Current user
+     *
+     * Returns the user that owns the Bearer token.
+     */
     public function me()
     {
         return $this->ok('User retrieved', Auth::guard('api')->user());
     }
 
-    // The token, its type, and how many seconds it lives (TTL in minutes x 60)
+    /**
+     * This maps the raw token string to access_token, defines its authentication
+     * standard as a bearer token, and dynamically calculates its lifespan (expires_in)
+     * by fetching the API's configured Time-To-Live (TTL) in minutes and multiplying it
+     * by 60 to convert it into seconds. This structured format complies with standard
+     * OAuth 2.0 specifications, allowing frontend applications or mobile clients to
+     * easily read the token, know how to attach it to future API request headers, and
+     * track exactly when it will expire.
+     */
     protected function formatToken(string $token): array
     {
         return [
@@ -60,13 +89,21 @@ class AuthController extends Controller
         ];
     }
 
-    // refresh() blacklists the current token and returns a brand-new one
+    /**
+     * Refresh the token
+     *
+     * Blacklists the current token and returns a brand-new one.
+     */
     public function refresh()
     {
         return $this->ok('Token refreshed', $this->formatToken(Auth::guard('api')->refresh()));
     }
 
-    // Logout: blacklists the current token so it can never be used again
+    /**
+     * Log out
+     *
+     * Blacklists the current token so it can never be used again.
+     */
     public function logout()
     {
         Auth::guard('api')->logout();

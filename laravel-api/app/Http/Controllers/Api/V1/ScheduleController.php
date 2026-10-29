@@ -8,12 +8,27 @@ use App\Http\Filters\V1\ScheduleFilter;
 use App\Http\Requests\Api\V1\StoreScheduleRequest;
 use App\Http\Requests\Api\V1\ReplaceScheduleRequest;
 use App\Http\Requests\Api\V1\UpdateScheduleRequest;
+/**
+ * @group Schedules
+ *
+ * Create, read, update and delete schedules.
+ */
 
 class ScheduleController extends APIController
 {
     /**
-     * GET /api/v1/schedules
-     * Returns a paginated list (15 per page). Each schedule is transformed by ScheduleResource.
+     * List schedules
+     *
+     * Returns a paginated list of schedules. Supports filtering, sorting and including the author.
+     *
+     * @queryParam status string Filter by status. Use a comma for several. Example: A,H
+     * @queryParam title string Filter by title. Use the asterisk character as a wildcard. Example: team*
+     * @queryParam startTime string A date, or a range as from,to. Example: 2026-11-01,2026-11-30
+     * @queryParam endTime string A date, or a range as from,to. Example: 2026-11-03
+     * @queryParam createdAt string A date, or a range as from,to. Example: 2026-01-01,2026-12-31
+     * @queryParam sort string Sort by title, status, startTime, endTime, createdAt or updatedAt. Prefix with - for descending. Example: -startTime
+     * @queryParam include string Include related data. Example: author
+     * @queryParam page integer The page number. Example: 1
      */
     public function index(ScheduleFilter $filters)
     {
@@ -23,8 +38,9 @@ class ScheduleController extends APIController
         );
     }
 
-    /**
-     * GET /api/v1/schedules/{schedule}
+   /**
+     * Show a schedule
+     *
      * Returns one schedule. Laravel loads it from the URL (route model binding)
      * and answers 404 by itself when it does not exist.
      */
@@ -38,10 +54,10 @@ class ScheduleController extends APIController
         return new ScheduleResource($schedule);
     }
 
-    /**
-     * POST /api/v1/schedules
-     * Validates the body with StoreScheduleRequest, then creates the schedule.
-     * Laravel answers 201 Created automatically for a newly created resource.
+   /**
+     * Create a schedule
+     *
+     * Managers can assign any author. Regular users can only create schedules for themselves.
      */
     public function store(StoreScheduleRequest $request)
     {
@@ -54,7 +70,11 @@ class ScheduleController extends APIController
 
         return $this->notAuthorized('You are not authorized to create that resource.');
     }
-
+    /**
+     * Delete a schedule
+     *
+     * Deletes the schedule, but only if the policy allows it.
+     */
     public function destroy(Schedule $schedule)
     {
         if ($this->isAble('delete', $schedule)) {
@@ -65,7 +85,11 @@ class ScheduleController extends APIController
 
         return $this->notAuthorized('You are not authorized to delete that resource.');
     }
-
+    /**
+     * Replace a schedule
+     *
+     * Replaces the whole schedule, but only if the policy allows it.
+     */
     public function replace(ReplaceScheduleRequest $request, Schedule $schedule)
     {
         if ($this->isAble('replace', $schedule)) {
@@ -76,6 +100,11 @@ class ScheduleController extends APIController
 
         return $this->notAuthorized('You are not authorized to replace that resource.');
     }
+    /**
+     * Update a schedule
+     *
+     * Updates only the fields that were sent, but only if the policy allows it.
+     */
     public function update(UpdateScheduleRequest $request, Schedule $schedule)
     {
         // Ask SchedulePolicy::update() (owner, or a user holding the broader ability)
