@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-
+use App\Http\Filters\V1\ScheduleFilter;
 use App\Models\Schedule;
 use App\Http\Resources\V1\ScheduleResource;
 class ScheduleController extends APIController
@@ -16,12 +16,11 @@ class ScheduleController extends APIController
      * GET /api/v1/schedules
      * Returns a paginated list (15 per page). Each schedule is transformed by ScheduleResource.
      */
-    public function index()
+    public function index(ScheduleFilter $filters)
     {
-        // ?include=author: eager load the authors in one extra query
-        if ($this->include('author')) {
-            return ScheduleResource::collection(Schedule::with('author')->paginate());
-        }
+        return ScheduleResource::collection(
+        Schedule::filter($filters)->paginate()
+        );
 
         return ScheduleResource::collection(Schedule::paginate());
     }
