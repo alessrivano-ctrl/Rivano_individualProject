@@ -45,27 +45,36 @@ class ScheduleController extends APIController
      */
     public function store(StoreScheduleRequest $request)
     {
-        // mappedAttributes() converts the nested JSON into database columns
-        return new ScheduleResource(
-            Schedule::create($request->mappedAttributes())
-        );
+        // Ask SchedulePolicy::store() (checks the ability stored in the token)
+        if ($this->isAble('store', Schedule::class)) {
+            return new ScheduleResource(
+                Schedule::create($request->mappedAttributes())
+            );
+        }
+
+        return $this->notAuthorized('You are not authorized to create that resource.');
     }
-        /**
-     * DELETE /api/v1/schedules/{schedule}
-     * Deletes the specified schedule.
-     */
+
     public function destroy(Schedule $schedule)
     {
-        $schedule->delete();
+        if ($this->isAble('delete', $schedule)) {
+            $schedule->delete();
 
-        return $this->ok('Schedule successfully deleted');
+            return $this->ok('Schedule successfully deleted');
+        }
+
+        return $this->notAuthorized('You are not authorized to delete that resource.');
     }
+
     public function replace(ReplaceScheduleRequest $request, Schedule $schedule)
     {
-        $schedule->update($request->mappedAttributes());
+        if ($this->isAble('replace', $schedule)) {
+            $schedule->update($request->mappedAttributes());
 
-        return new ScheduleResource($schedule);
+            return new ScheduleResource($schedule);
+        }
 
+        return $this->notAuthorized('You are not authorized to replace that resource.');
     }
     public function update(UpdateScheduleRequest $request, Schedule $schedule)
     {
