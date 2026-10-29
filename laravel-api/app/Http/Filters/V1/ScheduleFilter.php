@@ -7,6 +7,15 @@ namespace App\Http\Filters\V1;
  */
 class ScheduleFilter extends QueryFilter
 {
+    // The columns clients may sort schedules by
+    protected array $sortable = [
+        'title',
+        'status',
+        'startTime' => 'start_time',
+        'endTime' => 'end_time',
+        'createdAt' => 'created_at',
+        'updatedAt' => 'updated_at',
+    ];
     // ?createdAt=2026-08-19  or  ?createdAt=2026-08-01,2026-08-31 (from,to)
     public function createdAt($value)
     {

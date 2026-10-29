@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
-
+use App\Http\Filters\V1\AuthorFilter;
 use Illuminate\Http\Request;
 
 class AuthorsController extends APIController
@@ -12,14 +12,12 @@ class AuthorsController extends APIController
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(AuthorFilter $filters)
     {
-        if ($this->include('schedules')) {
-        return UserResource::collection(User::has('schedules')->with('schedules')->paginate());
-
-        }
-        return UserResource::collection(User::has('schedules')->paginate());
-
+        // Authors only, with the filters and sorting from the URL applied
+        return UserResource::collection(
+            User::has('schedules')->filter($filters)->paginate()
+        );
     }
 
     /**
