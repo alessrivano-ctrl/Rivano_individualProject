@@ -43,6 +43,8 @@ class ScheduleResource extends JsonResource
                     ],
                 ],
             ],
+            // The author object, present only when requested with ?include=author
+            'includes' => new UserResource($this->whenLoaded('author')),
             // Link to this schedule
             'links' => [
                 'self' => route('schedules.show', ['schedule' => $this->id]),

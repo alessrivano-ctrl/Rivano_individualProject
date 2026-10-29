@@ -25,6 +25,8 @@ class UserResource extends JsonResource
                     'updatedAt' => $this->updated_at,
                 ]),
             ],
+            // The schedules array, present only when requested with ?include=schedules
+            'includes' => ScheduleResource::collection($this->whenLoaded('schedules')),
             // Link to this user
             'links' => [
                 'self' => route('authors.show', ['author' => $this->id]),

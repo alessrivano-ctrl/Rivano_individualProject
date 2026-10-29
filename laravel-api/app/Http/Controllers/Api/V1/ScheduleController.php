@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
+
 use App\Models\Schedule;
 use App\Http\Resources\V1\ScheduleResource;
-class ScheduleController extends Controller
+class ScheduleController extends APIController
+
 {
     /**
      * GET /api/v1/schedules
@@ -17,16 +18,21 @@ class ScheduleController extends Controller
      */
     public function index()
     {
+        // ?include=author: eager load the authors in one extra query
+        if ($this->include('author')) {
+            return ScheduleResource::collection(Schedule::with('author')->paginate());
+        }
+
         return ScheduleResource::collection(Schedule::paginate());
     }
 
-    /**
-     * GET /api/v1/schedules/{schedule}
-     * Returns one schedule. Laravel loads it from the URL (route model binding)
-     * and answers 404 by itself when it does not exist.
-     */
     public function show(Schedule $schedule)
     {
+        // ?include=author: load the author of this schedule
+        if ($this->include('author')) {
+            return new ScheduleResource($schedule->load('author'));
+        }
+
         return new ScheduleResource($schedule);
     }
 }
