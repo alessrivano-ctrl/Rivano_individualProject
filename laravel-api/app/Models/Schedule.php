@@ -15,4 +15,14 @@ class Schedule extends Model
 {
     // Gives the model access to factories (used by seeders and tests).
     use HasFactory;
+    /**
+     * start_time and end_time are returned as dates (ISO 8601 in the JSON).
+     */
+    protected function casts(): array
+    {
+        return [
+            'start_time' => 'datetime',
+            'end_time' => 'datetime',
+        ];
+    }
 }
