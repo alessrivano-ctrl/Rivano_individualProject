@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthorsController;
+use App\Http\Controllers\Api\V1\UserSchedulesController; 
 
 // Public routes: no token needed
 Route::prefix('auth')->group(function () {
@@ -23,4 +24,5 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('schedules', ScheduleController::class)->only(['index','show']);
     // Authors are read only: list and show
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
+    Route::apiResource('users.schedules', UserSchedulesController::class)->only(['index']);
 });
